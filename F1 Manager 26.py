@@ -281,6 +281,7 @@ class Game:
         self.engines=[]
         self.regulationStates=[]
         self.savedCalendar=[]
+        self.random=0
 
     def FillDatabase(self):
         F1=sqlite3.connect(GAME.database)
@@ -484,6 +485,9 @@ class Game:
             if GAME.team!="Ferrari":
                 c.execute("UPDATE Drivers SET NewTeam='Ferrari', NewRole='1', ContractEnd=2030 WHERE Name='Charles Leclerc'")
                 c.execute("UPDATE Drivers SET NewTeam='Ferrari', NewRole='2', ContractEnd=2027 WHERE Name='Lewis Hamilton'")
+                if GAME.team!="Haas":
+                    c.execute("UPDATE Drivers SET NewTeam='Haas', NewRole='1', NewSalary=1000000, ContractEnd=2028 WHERE Name='Rafael Camara'")
+                    c.execute("UPDATE Drivers SET NewTeam='Haas', NewRole='2', ContractEnd=2027 WHERE Name='Oliver Bearman'")
             if GAME.team!="Alpine":
                 c.execute("UPDATE Drivers SET NewTeam='Alpine', NewRole='2', ContractEnd=2027 WHERE Name='Franco Colapinto'")
             if GAME.team!="McLaren":
@@ -491,8 +495,6 @@ class Game:
             if GAME.team!="Aston Martin":
                 c.execute("UPDATE Drivers SET NewTeam='Aston Martin', NewRole='1', ContractEnd=2027 WHERE Name='Lance Stroll'")
                 c.execute("UPDATE Drivers SET NewTeam='Aston Martin', NewRole='2', ContractEnd=2027 WHERE Name='Fernando Alonso'")
-            if GAME.team!="Haas":
-                c.execute("UPDATE Drivers SET NewTeam='Haas', NewRole='2', NewSalary=1000000, ContractEnd=2028 WHERE Name='Rafael Camara'")
             if GAME.team!="Cadillac":
                 c.execute("UPDATE Drivers SET NewTeam='Cadillac', NewRole='1', ContractEnd=2029 WHERE Name='Sergio Perez'")
 
@@ -579,6 +581,7 @@ class Game:
         c.execute("INSERT into Regulations (Regulation, True) VALUES ('Team Orders', 1)")
         c.execute("INSERT into Regulations (Regulation, True) VALUES ('Reduced Winner Windtunnel Time', 0)")
         c.execute("INSERT into Regulations (Regulation, True) VALUES ('Fastest Lap Point', 0)")
+        c.execute("INSERT into Regulations (Regulation, True) VALUES ('Engine Limit', 0)")
         if GAME.startYear==2026:
             c.execute("INSERT into Regulations (Regulation, True) VALUES ('Old Points System', 0)")
             c.execute("INSERT into Regulations (Regulation, True) VALUES ('ERS', 1)")
@@ -732,6 +735,8 @@ class Game:
         else:
             regulationChange=2014
         c.execute("INSERT into Player (Name, Country, Team, newTeam, Season, Race, RegulationChange, Points, Wins, Championships, NextYearEngine, Actions, Financial, Management, Warnings, TyreWear, MovingTo, StartYear, CostCap, PitStop, Stopper, StopTrack, JoinedTeam, TeamPoints, TeamWins, TeamChampionships, Custom) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",(GAME.name, GAME.country, GAME.team, GAME.newTeam, GAME.startYear, -1, regulationChange, 0, 0, 0, 0, 3, 5, 3, 0, 0, 0, GAME.startYear, 135000000, 100, -1, -1, GAME.startYear, 0, 0, 0, GAME.custom))
+        if GAME.custom==2:
+            GAME.custom=0
             
         #History
         c.execute("INSERT into History (Year, Driver, Team, Constructor) VALUES (1984, 'Niki Lauda', 'McLaren', 'McLaren')")
@@ -1074,7 +1079,10 @@ class Game:
         driveability=0
         Driveability=0
         for x in range(actionPoints):
-            num=random.randint(1,7)
+            if GAME.random==1:
+                num=random.randint(1,6)
+            else:
+                num=random.randint(1,7)
             if num<5 or num==8:
                 Driveability+=round(random.randint(-250,100)/1000)
             if num==1:
@@ -1368,7 +1376,7 @@ class Game:
         c.execute("UPDATE Player SET Actions=1")
         message=[]
         retirement=0
-        if GAME.team!="Audi" and GAME.season==2026 and GAME.race==3 and GAME.startYear==2026 and GAME.custom==0:
+        if GAME.team!="Audi" and GAME.season==2026 and GAME.race==3 and GAME.startYear==2026 and GAME.custom==0 and GAME.random==0:
             #Jonathan Wheatley Leaving
             GAME.ChangeScreen("Wheatley Leaving")
             c.execute("UPDATE TeamPrincipals SET Team='None' WHERE Name='Jonathan Wheatley'")
@@ -1377,7 +1385,7 @@ class Game:
             F1.commit()
             F1.close()
             root.after(7500, lambda: GAME.Menu())
-        elif GAME.season==2026 and GAME.startYear==2026 and GAME.team!="Ferrari" and GAME.race==6 and GAME.custom==0 and GAME.legends==0:
+        elif GAME.season==2026 and GAME.startYear==2026 and GAME.team!="Ferrari" and GAME.race==6 and GAME.custom==0 and GAME.legends==0 and GAME.random==0:
             #Leclerc Re-signs
             GAME.ChangeScreen("Leclerc Re-signs")
             F1.commit()
@@ -1393,7 +1401,7 @@ class Game:
             F1.commit()
             F1.close()
             root.after(7500, lambda: GAME.Menu())
-        elif GAME.season==2026 and GAME.race==12 and GAME.legends==0 and GAME.startYear==2026 and GAME.custom==0:
+        elif GAME.season==2026 and GAME.race==12 and GAME.legends==0 and GAME.startYear==2026 and GAME.custom==0 and GAME.random==0:
             #Zandvoort News
             if GAME.team!="Cadillac":
                 GAME.ChangeScreen("Budkowski")
@@ -1416,7 +1424,7 @@ class Game:
                 maxTime=3000
                 root.after(time+6000, lambda: GAME.ChangeScreen("Verstappen Re-signs"))
             root.after(time+maxTime+6000, lambda: GAME.Menu())
-        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==13 and GAME.custom==0 and GAME.legends==0:
+        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==13 and GAME.custom==0 and GAME.legends==0 and GAME.random==0:
             #Colapinto and Norris Re-sign
             F1.commit()
             F1.close()
@@ -1430,25 +1438,25 @@ class Game:
             else:
                 root.after(time, lambda: GAME.ChangeScreen("Norris Re-signs"))
             root.after(time+3000, lambda: GAME.Menu())
-        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==15 and GAME.custom==0 and GAME.team!="Red Bull" and GAME.legends==0:
+        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==15 and GAME.custom==0 and GAME.team!="Red Bull" and GAME.legends==0 and GAME.random==0:
             #Hadjar Re-signs
             F1.commit()
             F1.close()
             GAME.ChangeScreen("Hadjar Re-signs")
             root.after(5000, lambda: GAME.Menu())
-        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==16 and GAME.custom==0 and GAME.team!="Aston Martin" and GAME.legends==0:
+        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==16 and GAME.custom==0 and GAME.team!="Aston Martin" and GAME.legends==0 and GAME.random==0:
             #Aston Martin Contract Extensions
             F1.commit()
             F1.close()
             GAME.ChangeScreen("Aston Martin Contract Extensions")
             root.after(5000, lambda: GAME.Menu())
-        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==18 and GAME.custom==0 and GAME.team!="Haas" and GAME.legends==0:
+        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==18 and GAME.custom==0 and GAME.team!="Haas" and GAME.legends==0 and GAME.random==0:
             #Camara Signs
             F1.commit()
             F1.close()
             GAME.ChangeScreen("Camara Signs")
             root.after(5000, lambda: GAME.Menu())
-        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==19 and GAME.custom==0 and GAME.legends==0:
+        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==19 and GAME.custom==0 and GAME.legends==0 and GAME.random==0:
             #Mexico
             F1.commit()
             F1.close()
@@ -1463,16 +1471,21 @@ class Game:
             else:
                 haasTime=0
             root.after(haasTime+cadillacTime, lambda: GAME.Menu())
-        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==20 and GAME.custom==0 and GAME.legends==0 and GAME.team!="Haas":
+        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==20 and GAME.custom==0 and GAME.legends==0 and GAME.team!="Haas" and GAME.random==0:
             #Camara Replaces Ocon
             F1.commit()
             F1.close()
             GAME.ChangeScreen("Camara Replaces Ocon")
             root.after(5000, lambda: GAME.Menu())
-        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==20 and GAME.custom==0 and GAME.legends==0 and GAME.team!="Racing Bulls" and GAME.team!="Red Bull":
+        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==21 and GAME.custom==0 and GAME.legends==0 and GAME.team!="Racing Bulls" and GAME.team!="Red Bull" and GAME.random==0:
             F1.commit()
             F1.close()
             GAME.ChangeScreen("Racing Bulls Contracts")
+            root.after(5000, lambda: GAME.Menu())
+        elif GAME.season==2026 and GAME.startYear==2026 and GAME.race==22 and GAME.custom==0 and GAME.legends==0 and GAME.team!="Haas" and GAME.random==0:
+            F1.commit()
+            F1.close()
+            GAME.ChangeScreen("Bearman Re-signs")
             root.after(5000, lambda: GAME.Menu())
         else:
             GAME.ChangeScreen("Press Conference")
@@ -1804,7 +1817,8 @@ class Game:
                     engines=c.execute("SELECT Name FROM Engines WHERE ((Name!='Ford RBPT' AND Name!=? AND Name!='Honda' AND Name!=? AND Manufacturer!=?) OR Manufacturer='None') AND Power>0",(GAME.engine,best[0],GAME.team)).fetchall()
                     for x in range(len(engines)):
                         engine=GAME.Sanitise(engines[x])
-                        GAME.options.append(engine)
+                        if len(c.execute("SELECT Regulation FROM Regulations WHERE Name='Engine Limit' AND True=1").fetchall())==0 or len(c.execute("SELECT Team FROM Cars WHERE Engine=?",(engine,)).fetchall())<2:
+                            GAME.options.append(engine)
                     if len(c.execute("SELECT Name FROM Engines WHERE Name='Honda' AND Manufacturer='None'").fetchall())>0:
                         GAME.options.append("Honda")
                     GAME.displayed=0
@@ -7364,124 +7378,39 @@ class Game:
             replacements=[]
             unableToRace=[]
             redBull=[]
-            f=c.execute("SELECT Name FROM Drivers WHERE Team='Red Bull' AND (Role='1' or Role='2')").fetchall()
-            for x in range(len(f)):
-                name=GAME.Sanitise(f[x])
-                if name==GAME.car1:
-                    GAME.car1ID=len(GAME.drivers)
-                elif name==GAME.car2:
-                    GAME.car2ID=len(GAME.drivers)
-                if name!="":
-                    if name=="Isack Hadjar" and GAME.season==2026 and GAME.race>11 and GAME.race<15:
-                        condition="Injured"
-                    else:
-                        condition=GAME.Sanitise(c.execute("SELECT Condition FROM Drivers WHERE Name=?",(name,)).fetchall()[0])
-                    car=int(GAME.Sanitise(c.execute("SELECT Role FROM Drivers WHERE Name=?",(name,)).fetchall()[0]))
-                    if condition=="Well":
-                        GAME.drivers.append(name)
-                        GAME.teams.append("Red Bull")
-                        GAME.cars.append(car)
-                        if GAME.team=="Red Bull":
-                            if car==1:
-                                GAME.car1ID=x-len(unableToRace)
-                                GAME.driver1=name
-                            else:
-                                GAME.car2ID=x-len(unableToRace)
-                                GAME.driver2=name
-                    else:
-                        unableToRace.append(name)
-                        F=c.execute("SELECT Name FROM Drivers WHERE Team='Racing Bulls' AND Condition='Well'").fetchall()
-                        racingBulls=1
-                        if len(F)==0:
-                            F=c.execute("SELECT Name FROM Drivers WHERE Team='Red Bull' AND Role='Reserve'").fetchall()
-                            racingBulls=0
-                        replacement=0
-                        if len(F)>=1:
-                            options=[]
-                            ratings=[]
-                            for x in range(len(F)):
-                                reserve=GAME.Sanitise(F[x])
-                                rating=int(GAME.Sanitise(c.execute("SELECT Rating FROM Drivers WHERE Name=?",(reserve,)).fetchall()[0]))
-                                for y in range(x):
-                                    if reserve not in options and rating>ratings[y]:
-                                        options.insert(y,reserve)
-                                        ratings.insert(y,rating)
-                                if reserve not in options:
-                                    options.append(reserve)
-                                    ratings.append(rating)
-                            while len(options)>=1 and replacement==0:
-                                replacement=options[0]
-                                if replacement in GAME.drivers:
-                                    options.remove(replacement)
-                                    replacement=0
-                        if replacement==0:
-                            replacements.append(0)
+            if GAME.random==0 or GAME.sprint==1 or random.randint(1,3)==3:
+                f=c.execute("SELECT Name FROM Drivers WHERE Team='Red Bull' AND (Role='1' or Role='2')").fetchall()
+                for x in range(len(f)):
+                    name=GAME.Sanitise(f[x])
+                    if name==GAME.car1:
+                        GAME.car1ID=len(GAME.drivers)
+                    elif name==GAME.car2:
+                        GAME.car2ID=len(GAME.drivers)
+                    if name!="":
+                        if name=="Isack Hadjar" and GAME.season==2026 and GAME.race>11 and GAME.race<15:
+                            condition="Injured"
                         else:
-                            replacement=GAME.Sanitise(replacement)
-                            replacements.append(replacement)
-                            GAME.drivers.append(replacement)
+                            condition=GAME.Sanitise(c.execute("SELECT Condition FROM Drivers WHERE Name=?",(name,)).fetchall()[0])
+                        car=int(GAME.Sanitise(c.execute("SELECT Role FROM Drivers WHERE Name=?",(name,)).fetchall()[0]))
+                        if condition=="Well":
+                            GAME.drivers.append(name)
                             GAME.teams.append("Red Bull")
                             GAME.cars.append(car)
-
-                            
-            f=c.execute("SELECT Name FROM Drivers WHERE Team!='Red Bull' AND (Role='1' or Role='2')").fetchall()
-            for x in range(len(f)):
-                name=GAME.Sanitise(f[x])
-                if name==GAME.car1:
-                    GAME.car1ID=len(GAME.drivers)
-                elif name==GAME.car2:
-                    GAME.car2ID=len(GAME.drivers)
-                team=GAME.Sanitise(c.execute("SELECT Team FROM Drivers WHERE Name=?",(name,)).fetchall()[0])
-                car=int(GAME.Sanitise(c.execute("SELECT Role FROM Drivers WHERE Name=?",(name,)).fetchall()[0]))
-                if name!="":
-                    if name=="Esteban Ocon" and GAME.season==2026 and GAME.team!="Haas" and GAME.race>18:
-                        if GAME.race==20 or GAME.race==21:
-                            name="Rafael Camara"
+                            if GAME.team=="Red Bull":
+                                if car==1:
+                                    GAME.car1ID=x-len(unableToRace)
+                                    GAME.driver1=name
+                                else:
+                                    GAME.car2ID=x-len(unableToRace)
+                                    GAME.driver2=name
                         else:
-                            name="Ryo Hirakawa"
-                        if len(c.execute("SELECT Name FROM Drivers WHERE Name=? AND Condition='Well'",(name,)).fetchall())==0:
-                            name="Esteban Ocon"
-                    if name=="Isack Hadjar" and GAME.season==2026 and GAME.race>11 and GAME.race<15:
-                        condition="Injured"
-                    else:
-                        condition=GAME.Sanitise(c.execute("SELECT Condition FROM Drivers WHERE Name=?",(name,)).fetchall()[0])
-                    if team=="Racing Bulls" and name in GAME.drivers:
-                        redBull.append(name)
-                    if condition=="Well" and name not in redBull:
-                        GAME.drivers.append(name)
-                        GAME.teams.append(team)
-                        GAME.cars.append(car)
-                        if team==GAME.team:
-                            if car==1:
-                                GAME.car1ID=x-len(unableToRace)
-                                GAME.driver1=name
-                            else:
-                                GAME.car2ID=x-len(unableToRace)
-                                GAME.driver2=name
-                    else:
-                        unableToRace.append(name)
-                        F=c.execute("SELECT Name FROM Drivers WHERE Team=? AND Role='Reserve' AND Condition='Well'",(team,)).fetchall()
-                        replacement=0
-                        if len(F)>=1:
-                            options=[]
-                            ratings=[]
-                            for x in range(len(F)):
-                                reserve=GAME.Sanitise(F[x])
-                                rating=int(GAME.Sanitise(c.execute("SELECT Rating FROM Drivers WHERE Name=?",(reserve,)).fetchall()[0]))
-                                for y in range(x):
-                                    if reserve not in options and rating>ratings[y]:
-                                        options.insert(y,reserve)
-                                        ratings.insert(y,rating)
-                                if reserve not in options:
-                                    options.append(reserve)
-                                    ratings.append(rating)
-                            while len(options)>=1 and replacement==0:
-                                replacement=options[0]
-                                if replacement in GAME.drivers:
-                                    options.remove(replacement)
-                                    replacement=0
-                        if replacement==0 and team=="Racing Bulls":
-                            F=c.execute("SELECT Name FROM Drivers WHERE Team='Red Bull' AND Role='Reserve' AND Condition='Well'").fetchall()
+                            unableToRace.append(name)
+                            F=c.execute("SELECT Name FROM Drivers WHERE Team='Racing Bulls' AND Condition='Well'").fetchall()
+                            racingBulls=1
+                            if len(F)==0:
+                                F=c.execute("SELECT Name FROM Drivers WHERE Team='Red Bull' AND Role='Reserve'").fetchall()
+                                racingBulls=0
+                            replacement=0
                             if len(F)>=1:
                                 options=[]
                                 ratings=[]
@@ -7495,19 +7424,140 @@ class Game:
                                     if reserve not in options:
                                         options.append(reserve)
                                         ratings.append(rating)
-                                while len(F)>=1 and replacement==0:
+                                while len(options)>=1 and replacement==0:
                                     replacement=options[0]
                                     if replacement in GAME.drivers:
                                         options.remove(replacement)
                                         replacement=0
-                        if replacement==0:
-                            replacements.append(0)
+                            if replacement==0:
+                                replacements.append(0)
+                            else:
+                                replacement=GAME.Sanitise(replacement)
+                                replacements.append(replacement)
+                                GAME.drivers.append(replacement)
+                                GAME.teams.append("Red Bull")
+                                GAME.cars.append(car)
+
+                                
+                f=c.execute("SELECT Name FROM Drivers WHERE Team!='Red Bull' AND (Role='1' or Role='2')").fetchall()
+                for x in range(len(f)):
+                    name=GAME.Sanitise(f[x])
+                    if name==GAME.car1:
+                        GAME.car1ID=len(GAME.drivers)
+                    elif name==GAME.car2:
+                        GAME.car2ID=len(GAME.drivers)
+                    team=GAME.Sanitise(c.execute("SELECT Team FROM Drivers WHERE Name=?",(name,)).fetchall()[0])
+                    car=int(GAME.Sanitise(c.execute("SELECT Role FROM Drivers WHERE Name=?",(name,)).fetchall()[0]))
+                    if name!="":
+                        if name=="Esteban Ocon" and GAME.season==2026 and GAME.team!="Haas" and GAME.race>18:
+                            if GAME.race==19:
+                                name="Ryo Hirakawa"
+                            else:
+                                name="Rafael Camara"
+                            if len(c.execute("SELECT Name FROM Drivers WHERE Name=? AND Condition='Well'",(name,)).fetchall())==0:
+                                name="Esteban Ocon"
+                        if name=="Isack Hadjar" and GAME.season==2026 and GAME.race>11 and GAME.race<15:
+                            condition="Injured"
                         else:
-                            replacement=GAME.Sanitise(replacement)
-                            replacements.append(replacement)
-                            GAME.drivers.append(replacement)
+                            condition=GAME.Sanitise(c.execute("SELECT Condition FROM Drivers WHERE Name=?",(name,)).fetchall()[0])
+                        if team=="Racing Bulls" and name in GAME.drivers:
+                            redBull.append(name)
+                        if condition=="Well" and name not in redBull:
+                            GAME.drivers.append(name)
                             GAME.teams.append(team)
                             GAME.cars.append(car)
+                            if team==GAME.team:
+                                if car==1:
+                                    GAME.car1ID=x-len(unableToRace)
+                                    GAME.driver1=name
+                                else:
+                                    GAME.car2ID=x-len(unableToRace)
+                                    GAME.driver2=name
+                        else:
+                            unableToRace.append(name)
+                            F=c.execute("SELECT Name FROM Drivers WHERE Team=? AND Role='Reserve' AND Condition='Well'",(team,)).fetchall()
+                            replacement=0
+                            if len(F)>=1:
+                                options=[]
+                                ratings=[]
+                                for x in range(len(F)):
+                                    reserve=GAME.Sanitise(F[x])
+                                    rating=int(GAME.Sanitise(c.execute("SELECT Rating FROM Drivers WHERE Name=?",(reserve,)).fetchall()[0]))
+                                    for y in range(x):
+                                        if reserve not in options and rating>ratings[y]:
+                                            options.insert(y,reserve)
+                                            ratings.insert(y,rating)
+                                    if reserve not in options:
+                                        options.append(reserve)
+                                        ratings.append(rating)
+                                while len(options)>=1 and replacement==0:
+                                    replacement=options[0]
+                                    if replacement in GAME.drivers:
+                                        options.remove(replacement)
+                                        replacement=0
+                            if replacement==0 and team=="Racing Bulls":
+                                F=c.execute("SELECT Name FROM Drivers WHERE Team='Red Bull' AND Role='Reserve' AND Condition='Well'").fetchall()
+                                if len(F)>=1:
+                                    options=[]
+                                    ratings=[]
+                                    for x in range(len(F)):
+                                        reserve=GAME.Sanitise(F[x])
+                                        rating=int(GAME.Sanitise(c.execute("SELECT Rating FROM Drivers WHERE Name=?",(reserve,)).fetchall()[0]))
+                                        for y in range(x):
+                                            if reserve not in options and rating>ratings[y]:
+                                                options.insert(y,reserve)
+                                                ratings.insert(y,rating)
+                                        if reserve not in options:
+                                            options.append(reserve)
+                                            ratings.append(rating)
+                                    while len(F)>=1 and replacement==0:
+                                        replacement=options[0]
+                                        if replacement in GAME.drivers:
+                                            options.remove(replacement)
+                                            replacement=0
+                            if replacement==0:
+                                replacements.append(0)
+                            else:
+                                replacement=GAME.Sanitise(replacement)
+                                replacements.append(replacement)
+                                GAME.drivers.append(replacement)
+                                GAME.teams.append(team)
+                                GAME.cars.append(car)
+            else:
+                if GAME.race%3==0 and random.randint(1,2)==2:
+                    f=c.execute("SELECT Name FROM Tracks").fetchall()
+                    while True:
+                        Track=random.choice(f)
+                        track=GAME.Sanitise(Track)
+                        if len(c.execute("SELECT Track FROM Calendar WHERE Track=?",(track,)).fetchall())==0:
+                            c.execute("UPDATE Calendar SET Track=? WHERE ID=?",(track,GAME.race,))
+                            break
+                        else:
+                            f.remove(Track)
+                drivers=[]
+                teams=[]
+                cars=[]
+                for x in range(2):
+                    f=c.execute("SELECT Name FROM Drivers WHERE Role=?",(str(x+1),)).fetchall()
+                    for y in range(len(f)):
+                        name=GAME.Sanitise(f[y])
+                        if len(c.execute("SELECT Name FROM Drivers WHERE Name=? AND Condition='Well'",(name,)).fetchall())>0:
+                            drivers.append(name)
+                            teams.append(GAME.Sanitise(c.execute("SELECT Team FROM Drivers WHERE Name=?",(name,)).fetchall()[0]))
+                            cars.append(x+1)
+                for x in range(len(drivers)):
+                    name=random.choice(drivers)
+                    drivers.remove(name)
+                    GAME.drivers.append(name)
+                    GAME.teams.append(teams[x])
+                    GAME.cars.append(cars[x])
+                    if teams[x]==GAME.team:
+                        if cars[x]==1:
+                            GAME.car1ID=x
+                            GAME.driver1=name
+                        else:
+                            GAME.car2ID=x
+                            GAME.driver2=name
         if len(unableToRace)>0:
             GAME.ChangeScreen("Breaking News")
             GAME.screen="Unable To Race"
@@ -7590,9 +7640,13 @@ class Game:
                 Confidence=round(Confidence*calmness/100)
                 Confidence=random.randint(round(Confidence*0.8),round(Confidence*1.5))
                 #Driveability
-                skill=int(GAME.Sanitise(c.execute("SELECT Experience FROM Drivers WHERE Name=?",(name,)).fetchall()[0]))
-                skill+=int(GAME.Sanitise(c.execute("SELECT Control FROM Drivers WHERE Name=?",(name,)).fetchall()[0]))
-                driveability=int(GAME.Sanitise(c.execute("SELECT Driveability FROM Cars WHERE Team=?",(team,)).fetchall()[0]))
+                if GAME.random==1:
+                    skill=200
+                    driveability=20
+                else:
+                    skill=int(GAME.Sanitise(c.execute("SELECT Experience FROM Drivers WHERE Name=?",(name,)).fetchall()[0]))
+                    skill+=int(GAME.Sanitise(c.execute("SELECT Control FROM Drivers WHERE Name=?",(name,)).fetchall()[0]))
+                    driveability=int(GAME.Sanitise(c.execute("SELECT Driveability FROM Cars WHERE Team=?",(team,)).fetchall()[0]))
                 if (skill/10)<(25-driveability):
                     #Struggling with car
                     if 25-(skill/10)-driveability<=2:
@@ -8954,6 +9008,11 @@ class Game:
                     message="bringing back Pirelli tyres for more strategy options."
                 else:
                     message="returning to Bridgestone tyres for different tyre compounds."
+            elif regulation=="Engine Limit":
+                if state==0:
+                    message="adding a limit to the number of customers of each powertrain."
+                else:
+                    message="removing the limit for engine customers."
         GAME.ChangeScreen("Rule Vote")
         canvas.create_text(10, 150, text="The FIA is proposing", fill="#DADADA", font=("Arial", 20), anchor="nw")
         canvas.create_text(10, 180, text=message, fill="#DADADA", font=("Arial", 20), anchor="nw")
@@ -9001,6 +9060,41 @@ class Game:
                     GAME.refueling=GAME.proposed
             GAME.race+=1
             c.execute("UPDATE Player SET Race=?",(GAME.race,))
+    def EngineLimit(self):
+        with sqlite3.connect(GAME.database) as c:
+            f=c.execute("SELECT Name FROM Engines").fetchall()
+            engines=[]
+            count=[]
+            for x in range(len(f)):
+                engine=GAME.Sanitise(f[x])
+                count=len(c.execute("SELECT Team FROM Cars WHERE Engine=?",(engine,)).fetchall())
+                engines.append(engine)
+                count.append(count)
+            if (len(engines)*2)-1<len(c.execute("SELECT Name FROM Teams").fetchall()):
+                limit=3
+            else:
+                limit=2
+            for x in range(len(engines)):
+                if engines[x]!="Honda" and engines[x]!="Ford RBPT":
+                    f=c.execute("SELECT Team FROM Cars WHERE Engine=?",(engines[x],)).fetchall()
+                    if len(f)>limit:
+                        manufacturer=GAME.Sanitise(c.execute("SELECT Manufacturer FROM Engines WHERE Name=?",(engines[x],)).fetchall()[0])
+                        customers=[]
+                        for y in range(len(f)):
+                            team=GAME.Sanitise(f[y])
+                            if team!=manufacturer:
+                                customers.append(team)
+                        while len(customers)>=limit:
+                            team=random.choice(customers)
+                            if team!=GAME.team:
+                                customers.remove(team)
+                                engineOptions=[]
+                                for y in range(len(engines)):
+                                    if engines[x]!="Honda" and engines[x]!="Ford RBPT" and count[y]<limit:
+                                        engineOptions.append(x)
+                                newEngine=random.choice(engineOptions)
+                                c.execute("UPDATE Cars SET Engine=? WHERE Team=?",(engines[newEngine],team,))
+                                count[newEngine]+=1
     def ChangeTeam(self):
         with sqlite3.connect(GAME.database) as c:
             moving=GAME.Sanitise(c.execute("SELECT MovingTo FROM Player").fetchall()[0])
@@ -9439,6 +9533,7 @@ class Game:
             GAME.legends=0
             GAME.race=0
             GAME.custom=0
+            GAME.random=0
             GAME.screen="Opening Menu"
             GAME.Button("New Game",500,575)
             GAME.Button("Load Game",735,575)
@@ -9459,6 +9554,7 @@ class Game:
                 GAME.Button("Legends",320,145)
                 GAME.Button("2009 Career",320,270)
                 GAME.Button("Custom Career",320,395)
+                GAME.Button("Random Career",320,520)
                 GAME.Button("Back",5,730)
             elif event.x>=735 and event.x<=935 and event.y>=645 and event.y<=695:
                 GAME.ChangeScreen("Replay Screen")
@@ -9470,10 +9566,6 @@ class Game:
                 root.after(400, lambda: GAME.ReplayScreen())
             elif event.x>=1295 and event.x<=1345 and event.y>=710 and event.y<=760:
                 GAME.Settings()
-            else:
-                GAME.SuitTest("George Russell","Las Vegas George Russell Mercedes")
-                GAME.suitTest="Mercedes"
-                GAME.DisplayDriver("Kimi Antonelli",700,520)
         elif GAME.screen=="Welcome screen":
             if event.x>=54 and event.x<=250 and event.y>=718 and event.y<=765:
                 GAME.ChangeScreen("Get Name")
@@ -10086,7 +10178,11 @@ class Game:
                     GAME.maximumUpgradePoints=round(GAME.maximumUpgradePoints/1.5)
                 GAME.remainingUpgradePoints=GAME.maximumUpgradePoints
                 GAME.upgradePoints=[]
-                for x in range(7):
+                if GAME.random==1:
+                    attributes=6
+                else:
+                    attributes=7
+                for x in range(attributes):
                     GAME.upgradePoints.append(0)
                 GAME.UpgradePage()
             elif event.x>=350 and event.x<=550 and event.y>=580 and event.y<=630:
@@ -10464,10 +10560,8 @@ class Game:
                     attribute=4
                 elif event.y>=530 and event.y<=580:
                     attribute=5
-                elif event.y>=600 and event.y<=650:
+                elif event.y>=600 and event.y<=650 and GAME.random==0:
                     attribute=6
-                elif event.y>=670 and event.y<=720 and len(GAME.upgradePoints)==8:
-                    attribute=7
                 if modify!=0 and attribute!=-1:
                     upgradePoints=GAME.upgradePoints[attribute]
                     if modify=="+":
@@ -11856,6 +11950,12 @@ class Game:
                     GAME.legends=1
                     GAME.startYear=2026
                     GAME.custom=1
+                    GAME.StartNewGame()
+                elif event.y>=520 and event.y<=620:
+                    GAME.legends=0
+                    GAME.random=1
+                    GAME.startYear=2026
+                    GAME.custom=2
                     GAME.StartNewGame()
         elif GAME.screen=="Customise Teams":
             if event.x>=80 and event.x<=280 and event.y>=600 and event.y<=650:
@@ -13674,7 +13774,12 @@ class Game:
                             canvas.create_text(280, 440, text="Post-Season", fill=colour, font=("Arial", 50), anchor="nw")
                     canvas.create_text(280, 510, text=fullName, fill=colour, font=("Arial", 50), anchor="nw")
                     GAME.DisplayLogo(team,season,1050,270)
-                    if len(c.execute("SELECT Name FROM Drivers WHERE Legend!=0").fetchall())>0:
+                    custom=int(GAME.Sanitise(c.execute("SELECT Custom FROM Player").fetchall()[0]))
+                    if custom==1:
+                        canvas.create_text(275, 265, text="Custom", fill="#5EFFFA", font=("Algerian", 30), anchor="nw")
+                    elif custom==2:
+                        canvas.create_text(275, 265, text="Random", fill="#B200FF", font=("Algerian", 30), anchor="nw")
+                    elif len(c.execute("SELECT Name FROM Drivers WHERE Legend!=0").fetchall())>0:
                         canvas.create_text(275, 265, text="Legends", fill="#F5C939", font=("Algerian", 30), anchor="nw")
         else:
             valid=0
@@ -13748,6 +13853,9 @@ class Game:
             GAME.ers=int(GAME.Sanitise(c.execute("SELECT True FROM Regulations WHERE Regulation='ERS'").fetchall()[0]))
             GAME.pirelli=int(GAME.Sanitise(c.execute("SELECT True FROM Regulations WHERE Regulation='Pirelli'").fetchall()[0]))
             GAME.custom=int(GAME.Sanitise(c.execute("SELECT Custom FROM Player").fetchall()[0]))
+            if GAME.custom==2:
+                GAME.custom=0
+                GAME.random=1
             try:
                 GAME.track=GAME.Sanitise(c.execute("SELECT Track FROM Calendar WHERE ID=?",(GAME.race,)).fetchall()[0])
                 GAME.sprint=int(GAME.Sanitise(c.execute("SELECT Sprint FROM Tracks WHERE Name=?",(GAME.track,)).fetchall()[0]))
@@ -13804,12 +13912,13 @@ class Game:
                         sponsor=0
                 if driver=="Sonny Hayes" or driver=="Joshua Pearce":
                     team=driver
+                    specialSuit=1
                 elif team=="Ferrari" and GAME.season>2025 and sponsor!="Marlboro" and ((GAME.track=="Marina Bay" and driver=="Charles Leclerc") or GAME.track=="Las Vegas"):
                     team="Black Ferrari"
                 elif GAME.track=="Mexico City" and GAME.season>2025 and team=="McLaren":
                     team="Silverstone McLaren"
-                elif GAME.track=="Las Vegas" and GAME.season>2025 and (driver=="George Russell" or driver=="Kimi Antonelli"):
-                    team=f"Las Vegas {driver} Mercedes"
+                elif GAME.season>2025 and f"{GAME.track} {driver} {team}" in steam:
+                    team=f"{GAME.track} {driver} {team}"
                     specialSuit=1
                 elif GAME.season>2025 and f"{GAME.track} {team}" in steam and not (team=="McLaren" and (sponsor=="West" or sponsor=="Vodafone")) and not (team=="Ferrari" and sponsor=="Marlboro"):
                     team=f"{GAME.track} {team}"
@@ -13853,8 +13962,6 @@ class Game:
                     except:
                         suit=GAME.suits[0]
             canvas.image=suit
-            if driver=="Sonny Hayes" or driver=="Joshua Pearce":
-                specialSuit=1
             if specialSuit==1:
                 y-=100
             canvas.create_image(x, y, anchor=tk.NW, image=suit)
@@ -14117,6 +14224,7 @@ class Game:
                 c.execute("UPDATE Cars SET Engine='General Motors' WHERE Team='Cadillac'")
                 if GAME.team=="Cadillac":
                     GAME.engine="General Motors"
+                c.execute("UPDATE Regulations SET True=1 WHERE Regulation='Engine Limit'")
             c.execute("INSERT into TeamPrincipals (Name, Team) VALUES (?, 'None')",(GAME.GenerateName(),))
             #2010 Changes
             if GAME.season==2010:
@@ -14516,7 +14624,7 @@ class Game:
                 c.execute("UPDATE Sponsors SET Name='ROKiT', Pay=45000 WHERE Name='Martini'")
                 if GAME.team=="Williams":
                     GAME.sponsor="ROKiT"
-            elif GAME.season ==2020:
+            elif GAME.season==2020:
                 GAME.news.append("BREAKING NEWS! Toro Rosso have rebranded as AlphaTauri.")
                 F1.commit()
                 F1.close()
@@ -14980,12 +15088,13 @@ class Game:
                                 engine=GAME.Sanitise(random.choice(c.execute("SELECT Name FROM Engines WHERE Name!='Ford RBPT' AND Name!=? AND Name!='Honda' AND Power>0",(old,)).fetchall()))
                             else:
                                 engine=GAME.Sanitise(random.choice(c.execute("SELECT Name FROM Engines WHERE Name!='Ford RBPT' AND Name!=? AND Power>0",(old,)).fetchall()))
-                            c.execute("UPDATE Cars SET Engine=? WHERE Team=?",(engine, team,))
-                            c.execute("UPDATE Engines SET Manufacturer='None' WHERE Manufacturer=?",(team,))
-                            if engine=="Honda":
-                                c.execute("UPDATE Engines SET Manufacturer=? WHERE Name='Honda'",(team,))
-                            GAME.news.append(f"BREAKING NEWS! {team} has switched from {old}")
-                            GAME.news.append(f"to {engine} for their engines.")
+                            if len(c.execute("SELECT Regulation FROM Regulations WHERE Regulation='Engine Limit' AND True=1").fetchall())==0 or len(c.execute("SELECT Team FROM Cars WHERE Engine=?",(engine,)).fetchall())<2:
+                                c.execute("UPDATE Cars SET Engine=? WHERE Team=?",(engine, team,))
+                                c.execute("UPDATE Engines SET Manufacturer='None' WHERE Manufacturer=?",(team,))
+                                if engine=="Honda":
+                                    c.execute("UPDATE Engines SET Manufacturer=? WHERE Name='Honda'",(team,))
+                                GAME.news.append(f"BREAKING NEWS! {team} has switched from {old}")
+                                GAME.news.append(f"to {engine} for their engines.")
                     if len(c.execute("SELECT Name FROM Engines").fetchall())>6:
                         engines=GAME.EngineRanking()
                         i=len(engines)-1
@@ -15011,6 +15120,41 @@ class Game:
                         for x in range(len(f)):
                             team=GAME.Sanitise(f[x])
                             c.execute("UPDATE Cars SET Engine=? WHERE Team=?",(team,engine,))
+
+                    if len(c.execute("SELECT Regulation FROM Regulations WHERE Regulation='Engine Limit' AND True=1").fetchall())>0:
+                        f=c.execute("SELECT Name FROM Engines").fetchall()
+                        engines=[]
+                        count=[]
+                        for x in range(len(f)):
+                            engine=GAME.Sanitise(f[x])
+                            count=len(c.execute("SELECT Team FROM Cars WHERE Engine=?",(engine,)).fetchall())
+                            engines.append(engine)
+                            count.append(count)
+                        if (len(engines)*2)-1<len(c.execute("SELECT Name FROM Teams").fetchall()):
+                            limit=3
+                        else:
+                            limit=2
+                        for x in range(len(engines)):
+                            if engines[x]!="Honda" and engines[x]!="Ford RBPT":
+                                f=c.execute("SELECT Team FROM Cars WHERE Engine=?",(engines[x],)).fetchall()
+                                if len(f)>limit:
+                                    manufacturer=GAME.Sanitise(c.execute("SELECT Manufacturer FROM Engines WHERE Name=?",(engines[x],)).fetchall()[0])
+                                    customers=[]
+                                    for y in range(len(f)):
+                                        team=GAME.Sanitise(f[y])
+                                        if team!=manufacturer:
+                                            customers.append(team)
+                                    while len(customers)>=limit:
+                                        team=random.choice(customers)
+                                        if team!=GAME.team:
+                                            customers.remove(team)
+                                            engineOptions=[]
+                                            for y in range(len(engines)):
+                                                if engines[x]!="Honda" and engines[x]!="Ford RBPT" and count[y]<limit:
+                                                    engineOptions.append(x)
+                                            newEngine=random.choice(engineOptions)
+                                            c.execute("UPDATE Cars SET Engine=? WHERE Team=?",(engines[newEngine],team,))
+                                            count[newEngine]+=1
                             
             c.execute("UPDATE Player SET Actions=1")
             GAME.actions=1
@@ -15501,7 +15645,8 @@ Images=["Title Screen","Welcome screen","Get Name","Get Country 1","Get Country 
         "Monza McLaren Upgrade","Game Modes","Customise Car","Customise Engine","West McLaren Display","Marlboro McLaren Display","Madring Williams Upgrade","Hadjar Re-signs",
         "Aston Martin Contract Extensions","Sepang Mercedes Upgrade","Marina Bay Audi Upgrade","Camara Signs","Austin Haas Upgrade","Austin Cadillac Upgrade",
         "Austin Ferrari Upgrade","Austin Aston Martin Upgrade","Austin Mercedes Upgrade","Track Preview","Perez Re-signs","Ocon Replaced","Mexico City McLaren Upgrade",
-        "Camara Replaces Ocon","Interlagos Audi Upgrade","Racing Bulls Contracts","Las Vegas Aston Martin Upgrade","Las Vegas Williams Upgrade","Las Vegas Cadillac Upgrade"]
+        "Camara Replaces Ocon","Interlagos Audi Upgrade","Racing Bulls Contracts","Las Vegas Aston Martin Upgrade","Las Vegas Williams Upgrade","Las Vegas Cadillac Upgrade",
+        "Bearman Re-signs"]
 images=[]
 for x in range(len(Images)):
     path=os.path.join(os.path.dirname(__file__), "Screens", (Images[x]+".png"))
@@ -15536,7 +15681,7 @@ steam=["Player","McLaren","Ferrari","Red Bull","Mercedes","Aston Martin","Alpine
        "Alfa Romeo","Caterham","Silverstone McLaren","Monza Ferrari","Miami Mercedes","Monza McLaren","Black Ferrari","Austin Ferrari","Austin Red Bull","Interlagos Alpine",
        "Interlagos Mercedes","Interlagos Audi","Las Vegas Williams","Amazon","Ford","Benneton","Honda","Porsche","Kia","Mazda","Lamborghini","Volkswagen","Volvo","JLR","HRT",
        "Manor","2009 Williams","2014 Williams","2010 Mercedes","2017 Toro Rosso","Marussia","Tyrrell","Minardi","Jordan","APX GP","Las Vegas Kimi Antonelli Mercedes",
-       "Las Vegas George Russell Mercedes"]
+       "Las Vegas George Russell Mercedes","Austin Carlos Sainz Williams","Austin Alexander Albon Williams"]
 xDif=[90,82,88,95,110,95,92,100,95,90,105,110,92,85,95,97,95,98,95,88,85,95,102,97,85,100,99,63,105,88,109,98,95,95,109,105,96,98,103,100,88]
 yDif=[115,90,95,108,105,88,90,70,122,80,108,90,112,105,80,100,85,50,88,60,108,85,57,72,75,44,75,105,76,70,75,71,80,97,114,75,75,93,78,80,75]
 path=os.path.join(os.path.dirname(__file__), "Suits", ("Created Team Suit.png"))
@@ -15598,7 +15743,7 @@ Buttons=["Next","Quit","Qualifying","Prepare for Race","Tyre Aggression","Fuel A
          "Promote","Propose Contract","Name Selector","Hire","Choose Driver","Choose Engine","Choose","Swap Drivers","End Season","Vote For","Vote Against","Start Season",
          "Length Selector","Stay","Move","Create","Accept","Decline","Team Management","Fired","Stay Out","Start Race","ERS Disabled","Banned","Hire Reserve","Canada 2011",
          "Brazil 2008","Monaco 1984","Spa 2000","New Game","Load Game","Replay","2009 Career","Select Fuel","KERS Off","KERS On","Delete","DHL","Sprint Race","Sprints",
-         "Engine Data","Game Modes","Legends","Custom Career","Customise","Engines","Confirm","Teams","Regulations","More","Join"]
+         "Engine Data","Game Modes","Legends","Custom Career","Customise","Engines","Confirm","Teams","Regulations","More","Join","Random Career"]
 buttons=[]
 for x in range(len(Buttons)):
     path=os.path.join(os.path.dirname(__file__), "Buttons", (Buttons[x]+" Button.png"))
