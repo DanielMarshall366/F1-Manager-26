@@ -967,6 +967,27 @@
           "ContractEnd": 2026, 
           "Championships": 0,
           "Wins": 0
+        },
+	{
+          "Name": "Ugo Ugochukwu",
+          "Team": "Free Agent", 
+          "Role": "Free Agent", 
+          "Country": "United States of America",
+          "Salary": 0,       
+          "Rating": 69,
+	  "Overtaking": 80,
+	  "Defending": 80,
+	  "Pace": 87, 
+          "Experience": 5, 
+          "Control": 65,
+          "Reaction": 95,       
+          "Calmness": 80,
+	  "Age": 18,
+	  "Marketability": 90,
+          "DevelopmentRate": 145, 
+          "ContractEnd": 0, 
+          "Championships": 0,
+          "Wins": 0
         }
       ],
       "Legends" : [
