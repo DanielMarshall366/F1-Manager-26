@@ -11811,12 +11811,11 @@ class Game:
                 GAME.Settings()
         elif GAME.screen=="Select Save File":
             if event.x>=265 and event.x<=1160 and event.y>=260 and event.y<=600 and GAME.loaded==1:
-                try:
-                    GAME.database=int(GAME.database)
-                    GAME.database=f"F1 Manager 26 Save Data {GAME.database}.db"
-                    GAME.LoadGame()
-                except:
-                    pass
+                GAME.database=str(GAME.database)
+                if "F1 Manager Save Data" in GAME.database:
+                    GAME.database=GAME.database.removeprefix("F1 Manager 26 Save Data ").removesuffix(".db")
+                GAME.database=f"F1 Manager 26 Save Data {GAME.database}.db"
+                GAME.LoadGame()
             elif event.x>=1210 and event.x<=1325 and event.y>=330 and event.y<=480:
                 GAME.database+=1
                 GAME.ViewSave()
@@ -15126,10 +15125,10 @@ class Game:
                         engines=[]
                         count=[]
                         for x in range(len(f)):
-                            engine=GAME.Sanitise(f[x])
-                            count=len(c.execute("SELECT Team FROM Cars WHERE Engine=?",(engine,)).fetchall())
-                            engines.append(engine)
-                            count.append(count)
+                            Engine=GAME.Sanitise(f[x])
+                            Count=len(c.execute("SELECT Team FROM Cars WHERE Engine=?",(Engine,)).fetchall())
+                            engines.append(Engine)
+                            count.append(Count)
                         if (len(engines)*2)-1<len(c.execute("SELECT Name FROM Teams").fetchall()):
                             limit=3
                         else:
@@ -15149,11 +15148,18 @@ class Game:
                                         if team!=GAME.team:
                                             customers.remove(team)
                                             engineOptions=[]
+                                            if len(c.execute("SELECT Name FROM Engines WHERE Name='Honda' AND Manufacturer='None'").fetchall())>0:
+                                                honda=1
+                                            else:
+                                                honda=0
                                             for y in range(len(engines)):
-                                                if engines[x]!="Honda" and engines[x]!="Ford RBPT" and count[y]<limit:
-                                                    engineOptions.append(x)
+                                                if (engines[y]!="Honda" or honda==1) and engines[y]!="Ford RBPT" and count[y]<limit and engines[y]!=engines[x]:
+                                                    engineOptions.append(y)
                                             newEngine=random.choice(engineOptions)
                                             c.execute("UPDATE Cars SET Engine=? WHERE Team=?",(engines[newEngine],team,))
+                                            if engines[newEngine]=="Honda":
+                                                c.execute("UPDATE Engines SET Manufacturer=? WHERE Name='Honda'",(team,))
+                                                honda=0
                                             count[newEngine]+=1
                             
             c.execute("UPDATE Player SET Actions=1")
